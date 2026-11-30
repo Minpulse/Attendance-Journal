@@ -87,7 +87,7 @@ body {
 .badge {
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 0.8rem;
+    font-size: 0.8em;
     font-weight: 600;
 }
 .badge--readonly {
@@ -153,13 +153,13 @@ select {
 /* Кнопка входа как преподаватель */
 .btn {
     padding: 8px 14px;
-    border: 15px;
+    border: 20px;
     border-radius: 40px;
     font-size: 0.9rem;
     font-weight: 500;
     cursor: pointer;
     color: #fff;
-    transition: opacity 0.15s;
+    transition: opacity 0.13s;
 }
 .btn:hover {
     opacity: 0.9;
