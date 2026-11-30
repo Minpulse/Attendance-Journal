@@ -124,7 +124,7 @@ body {
     color: var(--muted);
 }
 .stat-card__value {
-    font-size: 1.5rem;
+    font-size: 1.3rem;
     color: var(--primary);
 }
 
@@ -132,7 +132,7 @@ body {
 .controls-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 12px;
+    gap: 1px;
 }
 .form-inline {
     display: flex;
