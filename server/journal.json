@@ -1,17 +1,6 @@
 {
-    "dates": [],
-    "students": [
-        {
-            "id": "1795774885475",
-            "fullName": "А ААИ",
-            "group": "123",
-            "attendance": {}
-        },
-        {
-            "id": "1795774897812",
-            "fullName": "1234",
-            "group": "6436",
-            "attendance": {}
-        }
-    ]
+    "dates": [
+        "08.12.2026"
+    ],
+    "students": []
 }
