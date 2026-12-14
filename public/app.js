@@ -383,20 +383,6 @@ searchInput.addEventListener('input', drawTable);
 sortSelect.addEventListener('change', drawTable);
 lowAttendanceFilter.addEventListener('change', drawTable);
 
-// Перелив градиента заголовка за мышью
-const brandTitle = document.getElementById('brandTitle');
-if (brandTitle) {
-    brandTitle.addEventListener('mousemove', (e) => {
-        const rect = brandTitle.getBoundingClientRect();
-        brandTitle.style.setProperty('--x', (e.clientX - rect.left) + 'px');
-        brandTitle.style.setProperty('--y', (e.clientY - rect.top) + 'px');
-    });
-    brandTitle.addEventListener('mouseleave', () => {
-        brandTitle.style.setProperty('--x', '50%');
-        brandTitle.style.setProperty('--y', '50%');
-    });
-}
-
 // Запуск при загрузке страницы
 checkAuthUI();
 loadJournal();

@@ -65,10 +65,7 @@ body {
     text-decoration-line: overline;
     text-decoration-color: #1e293b;
     background: radial-gradient(
-        circle 140px at var(--x, 50%) var(--y, 50%),
-        #3b82f6 0%,
-        #8b5cf6 45%,
-        #1e293b 85%
+        #1e293b 100%
     );
     -webkit-background-clip: text;
     background-clip: text;
