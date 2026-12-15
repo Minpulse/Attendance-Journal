@@ -1,204 +1,94 @@
-// GET /api/journal — загрузка журнала с сервера
-async function loadJournal() {
-    try {
-        const res = await fetch("/api/journal");
-        const data = await res.json();
-        dates = data.dates;
-        students = data.students;
-        drawTable();
-    } catch (err) {
-        alert("Ошибка загрузки данных с сервера");
-    }
+// Модуль для работы с HTTP API сервера
+function getAuthHeaders() {
+    return {
+        'Content-Type': 'application/json',
+        'x-auth-password': sessionStorage.getItem('journal_pass') || ''
+    };
 }
 
-// PATCH /api/attendance — выставление тега по нажатию на кнопку
-async function setTag(studentId, date, newTag) {
-    let targetStudent = null;
-    for (let i = 0; i < students.length; i++) {
-        if (students[i].id === studentId) {
-            targetStudent = students[i];
-        }
-    }
-    if (!targetStudent) return;
-
-    if (newTag === "") {
-        delete targetStudent.attendance[date];
-    } else {
-        targetStudent.attendance[date] = newTag;
-    }
-    drawTable();
-
-    const res = await fetch("/api/attendance", {
-        method: "PATCH",
-        headers: {
-            "Content-Type": "application/json",
-            "x-auth-password": getPass(),
-        },
-        body: JSON.stringify({
-            studentId: studentId,
-            date: date,
-            status: newTag,
-        }),
-    });
-
-    if (!res.ok) {
-        alert("Ошибка сохранения на сервере");
-        loadJournal();
-    }
+// 1. GET /api/journal
+async function apiGetJournal() {
+    const res = await fetch('/api/journal');
+    if (!res.ok) throw new Error('Ошибка загрузки журнала');
+    return await res.json();
 }
 
-// PUT /api/students/:id — редактирование ФИО и группы студента
-async function editStudent(id) {
-    let target = null;
-    for (let i = 0; i < students.length; i++) {
-        if (students[i].id === id) {
-            target = students[i];
-        }
-    }
-    if (!target) return;
-
-    const newName = prompt("Введите новое ФИО студента:", target.fullName);
-    if (!newName || newName.trim() === "") return;
-
-    const newGroup = prompt("Введите группу:", target.group);
-    if (!newGroup || newGroup.trim() === "") return;
-
-    const res = await fetch("/api/students/" + id, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            "x-auth-password": getPass(),
-        },
-        body: JSON.stringify({
-            fullName: newName.trim(),
-            group: newGroup.trim(),
-        }),
+// 2. POST /api/auth
+async function apiCheckAuth(password) {
+    const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'x-auth-password': password }
     });
-
-    if (res.ok) {
-        target.fullName = newName.trim();
-        target.group = newGroup.trim();
-        drawTable();
-    } else {
-        alert("Ошибка при обновлении данных студента");
-    }
+    return res.ok;
 }
 
-// DELETE /api/students/:id — удаление студента
-async function removeStudent(id) {
-    if (!confirm("Удалить студента из журнала?")) return;
-
-    const res = await fetch("/api/students/" + id, {
-        method: "DELETE",
-        headers: { "x-auth-password": getPass() },
+// 3. POST /api/students
+async function apiAddStudent(fullName, group) {
+    const res = await fetch('/api/students', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ fullName, group })
     });
-
-    if (res.ok) {
-        students = students.filter((s) => s.id !== id);
-        drawTable();
-    }
+    if (!res.ok) throw new Error('Ошибка при добавлении студента');
+    return await res.json();
 }
 
-// DELETE /api/dates/:date — удаление даты
-async function removeDate(date) {
-    if (!confirm("Удалить дату " + date + "?")) return;
-
-    const res = await fetch("/api/dates/" + date, {
-        method: "DELETE",
-        headers: { "x-auth-password": getPass() },
+// 4. PUT /api/students/:id
+async function apiUpdateStudent(id, fullName, group) {
+    const res = await fetch('/api/students/' + id, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ fullName, group })
     });
-
-    if (res.ok) {
-        dates = dates.filter((d) => d !== date);
-        for (let i = 0; i < students.length; i++) {
-            delete students[i].attendance[date];
-        }
-        drawTable();
-    }
+    if (!res.ok) throw new Error('Ошибка при обновлении студента');
+    return await res.json();
 }
 
-// POST /api/auth — вход и выход преподавателя
-authBtn.addEventListener("click", async () => {
-    if (getPass()) {
-        sessionStorage.removeItem("journal_pass");
-        checkAuthUI();
-        return;
-    }
-
-    const pass = prompt("Введите пароль преподавателя:");
-    if (!pass) return;
-
-    const res = await fetch("/api/auth", {
-        method: "POST",
-        headers: { "x-auth-password": pass },
+// 5. DELETE /api/students/:id
+async function apiDeleteStudent(id) {
+    const res = await fetch('/api/students/' + id, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
     });
+    if (!res.ok) throw new Error('Ошибка при удалении студента');
+}
 
-    if (res.ok) {
-        sessionStorage.setItem("journal_pass", pass);
-        checkAuthUI();
-    } else {
-        alert("Неверный пароль!");
-    }
-});
-
-// POST /api/students — добавление нового студента
-document
-    .getElementById("addStudentForm")
-    .addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const nameInput = document.getElementById("studentNameInput");
-        const groupInput = document.getElementById("studentGroupInput");
-
-        const res = await fetch("/api/students", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "x-auth-password": getPass(),
-            },
-            body: JSON.stringify({
-                fullName: nameInput.value,
-                group: groupInput.value,
-            }),
-        });
-
-        if (res.ok) {
-            const added = await res.json();
-            students.push(added);
-            nameInput.value = "";
-            drawTable();
-        } else {
-            alert("Ошибка при добавлении студента");
-        }
+// 6. POST /api/dates
+async function apiAddDate(date) {
+    const res = await fetch('/api/dates', {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ date })
     });
+    if (!res.ok) throw new Error('Такая дата уже есть или неверный формат');
+    return await res.json();
+}
 
-// POST /api/dates — добавление новой даты
-document.getElementById("addDateForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const dateInput = document.getElementById("dateInput");
-
-    if (!dateInput.value) {
-        alert("Выберите дату в календаре!");
-        return;
-    }
-
-    const parts = dateInput.value.split("-");
-    const fullDate = parts[2] + "." + parts[1] + "." + parts[0];
-
-    const res = await fetch("/api/dates", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "x-auth-password": getPass(),
-        },
-        body: JSON.stringify({ date: fullDate }),
+// 7. DELETE /api/dates/:date
+async function apiDeleteDate(date) {
+    const res = await fetch('/api/dates/' + date, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
     });
+    if (!res.ok) throw new Error('Ошибка при удалении даты');
+}
 
-    if (res.ok) {
-        const added = await res.json();
-        dates.push(added.date);
-        dateInput.value = "";
-        drawTable();
-    } else {
-        alert("Ошибка: такая дата уже есть");
-    }
-});
+// 8. PATCH /api/attendance
+async function apiUpdateAttendance(studentId, date, status) {
+    const res = await fetch('/api/attendance', {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ studentId, date, status })
+    });
+    if (!res.ok) throw new Error('Ошибка сохранения отметки');
+}
+
+// 9. PATCH /api/grades
+async function apiUpdateGrade(studentId, date, grade) {
+    const res = await fetch('/api/grades', {
+        method: 'PATCH',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ studentId, date, grade })
+    });
+    if (!res.ok) throw new Error('Ошибка сохранения оценки');
+}

@@ -223,3 +223,44 @@ app.patch('/api/attendance', (req, res) => {
 app.listen(PORT, () => {
     console.log('Запущен: http://localhost:' + PORT);
 });
+
+// 9. PATCH /api/grades — выставление оценки за занятие
+app.patch('/api/grades', (req, res) => {
+    if (!isAuthorized(req)) {
+        return res.status(401).json({ error: 'Требуется авторизация' });
+    }
+
+    const allowed = ['5', '4', '3', '2', ''];
+    const { studentId, date, grade } = req.body;
+
+    if (!allowed.includes(String(grade))) {
+        return res.status(400).json({ error: 'Недопустимая оценка' });
+    }
+
+    const data = getJournal();
+    let target = null;
+
+    for (let i = 0; i < data.students.length; i++) {
+        if (String(data.students[i].id) === String(studentId)) {
+            target = data.students[i];
+        }
+    }
+
+    if (!target) {
+        return res.status(404).json({ error: 'Студент не найден' });
+    }
+
+    if (!target.grades) {
+        target.grades = {};
+    }
+
+    if (grade === '') {
+        delete target.grades[date];
+    } else {
+        target.grades[date] = String(grade);
+    }
+
+    saveJournal(data);
+    res.status(200).json({ status: 'updated', studentId, date, grade: grade });
+});
+

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Journal — Оценки</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="grades.css">
+    <header class="header">
+        <div class="container header__inner">
+            <div class="header__left">
+                <div class="header__brand">
+                    <svg class="header__logo" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        <polyline points="9 10 11 12 15 8"></polyline>
+                    </svg>
+                    <h1 class="header__title">Attendance Journal</h1>
+                </div>
+                <p class="header__subtitle">Журнал успеваемости и оценок</p>
+                <nav class="nav-tabs">
+                    <a href="index.html" class="nav-tab">Посещаемость</a>
+                    <a href="grades.html" class="nav-tab nav-tab--active">Оценки</a>
+                </nav>
+            </div>
+
+            <div class="auth-panel">
+                <span id="roleBadge" class="badge badge--readonly">Режим просмотра</span>
+                <button id="authBtn" type="button" class="btn btn--primary">Войти как преподаватель</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Карточки статистики успеваемости -->
+        <section class="stats-bar">
+            <div class="stat-card">
+                <span class="stat-card__label">Всего студентов</span>
+                <strong id="totalStudentsCount" class="stat-card__value">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-card__label">Всего занятий</span>
+                <strong id="totalDatesCount" class="stat-card__value">0</strong>
+            </div>
+            <div class="stat-card">
+                <span class="stat-card__label">Средний балл группы</span>
+                <strong id="avgGroupGrade" class="stat-card__value">0.0</strong>
+            </div>
+        </section>
+
+        <!-- Фильтры и легенда оценок -->
+        <section class="toolbar card">
+            <div class="toolbar__filters">
+                <input type="text" id="searchInput" placeholder="Поиск по фамилии или группе...">
+                <select id="sortSelect">
+                    <option value="default">По умолчанию</option>
+                    <option value="name_asc">По фамилии (А–Я)</option>
+                    <option value="avg_desc">По среднему баллу (убыв.)</option>
+                    <option value="avg_asc">По среднему баллу (возр.)</option>
+                </select>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="lowGradeFilter">
+                    Неуспевающие (балл &lt; 3.5)
+                </label>
+            </div>
+
+            <div class="legend">
+                <span class="legend__item"><i class="dot dot--p"></i> 5 — отлично</span>
+                <span class="legend__item"><i class="dot dot--u"></i> 4 — хорошо</span>
+                <span class="legend__item"><i class="dot dot--o"></i> 3 — удовлетворительно</span>
+                <span class="legend__item"><i class="dot dot--n"></i> 2 — неудовлетворительно</span>
+            </div>
+        </section>
+
+        <!-- Таблица оценок -->
+        <section class="table-wrapper card">
+            <table class="journal-table">
+                <thead id="gradesThead"></thead>
+                <tbody id="gradesTbody"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="auth.js"></script>
+    <script src="grades.js"></script>
+</body>
+</html>
